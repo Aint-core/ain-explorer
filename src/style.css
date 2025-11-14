@@ -18,19 +18,26 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: var(--body-bg);
 }
 
 :root {
   --text-main: #333;
   --text-secondary: #4b525d;
   --bg-active: #fbfbfc;
+  --primary-color: #f1c40f;
+  --accent-color: #d4af37;
+  --body-bg: #ffffff;
 }
 
 html.dark,
 html[data-theme='dark'] {
   --text-main: #f7f7f7;
   --text-secondary: #6f6e84;
-  --bg-active: #242b40;
+  --bg-active: #141414;
+  --primary-color: #f1c40f;
+  --accent-color: #d4af37;
+  --body-bg: #0a0a0a;
 }
 
 .table th:first-child {

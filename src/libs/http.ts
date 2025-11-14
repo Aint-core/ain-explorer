@@ -1,12 +1,31 @@
 import fetch from 'cross-fetch';
 
+function withTimeout(ms = 10000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, cancel: () => clearTimeout(id) };
+}
+
 export async function fetchData<T>(url: string, adapter: (source: any) => Promise<T>): Promise<T> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}, ${response.statusText}`);
+  const t = withTimeout();
+  try {
+    const response = await fetch(url, {
+      mode: 'cors',
+      referrerPolicy: 'origin-when-cross-origin',
+      headers: { Accept: 'application/json' },
+      signal: t.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP error ${response.status} ${response.statusText} at ${url}`);
+    }
+    const data = await response.json();
+    return adapter(data);
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'Request timeout' : err?.message || String(err);
+    throw new Error(`Network request failed at ${url}: ${msg}`);
+  } finally {
+    t.cancel();
   }
-  const data = await response.json();
-  return adapter(data);
 }
 
 // Usage:
@@ -26,26 +45,63 @@ try {
 }
 // */
 export async function get(url: string) {
-  return (await fetch(url, { referrerPolicy: 'origin-when-cross-origin' })).json();
+  const t = withTimeout();
+  try {
+    const res = await fetch(url, {
+      mode: 'cors',
+      referrerPolicy: 'origin-when-cross-origin',
+      headers: { Accept: 'application/json' },
+      signal: t.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status} ${res.statusText}`);
+    return res.json();
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'Request timeout' : err?.message || String(err);
+    throw new Error(`Network request failed at ${url}: ${msg}`);
+  } finally {
+    t.cancel();
+  }
 }
 
 export async function getB(url: string) {
-  return (await fetch(url, { referrerPolicy: 'origin-when-cross-origin' })).arrayBuffer();
+  const t = withTimeout();
+  try {
+    const res = await fetch(url, {
+      mode: 'cors',
+      referrerPolicy: 'origin-when-cross-origin',
+      headers: { Accept: '*/*' },
+      signal: t.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status} ${res.statusText}`);
+    return res.arrayBuffer();
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'Request timeout' : err?.message || String(err);
+    throw new Error(`Network request failed at ${url}: ${msg}`);
+  } finally {
+    t.cancel();
+  }
 }
 
 export async function post(url: string, data: any) {
-  const response = await fetch(url, {
-    method: 'POST', // *GET, POST, PUT, DELETE, etc.
-    // mode: 'cors', // no-cors, *cors, same-origin
-    // credentials: 'same-origin', // redirect: 'follow', // manual, *follow, error
-    referrerPolicy: 'origin-when-cross-origin', // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: '*/*',
-      // 'Accept-Encoding': 'gzip, deflate, br',
-    },
-    body: JSON.stringify(data), // body data type must match "Content-Type" header
-  });
-  // const response = axios.post((config ? config.api : this.config.api) + url, data)
-  return response.json(); // parses JSON response into native JavaScript objects
+  const t = withTimeout();
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      mode: 'cors',
+      referrerPolicy: 'origin-when-cross-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: '*/*',
+      },
+      body: JSON.stringify(data),
+      signal: t.signal,
+    });
+    if (!response.ok) throw new Error(`HTTP error ${response.status} ${response.statusText}`);
+    return response.json();
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'Request timeout' : err?.message || String(err);
+    throw new Error(`Network request failed at ${url}: ${msg}`);
+  } finally {
+    t.cancel();
+  }
 }

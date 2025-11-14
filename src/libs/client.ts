@@ -70,7 +70,9 @@ export class CosmosRestClient extends BaseRestClient<RequestRegistry> {
         profile = findApiProfileBySDKVersion(ver);
       }
     }
-    return new CosmosRestClient(endpoint, profile || DEFAULT, ver);
+    // In dev, issue relative /cosmos requests (Vite proxy forwards to target)
+    const effectiveEndpoint = import.meta.env.DEV ? '' : endpoint;
+    return new CosmosRestClient(effectiveEndpoint, profile || DEFAULT, ver);
   }
 
   // Auth Module

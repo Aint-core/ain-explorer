@@ -169,7 +169,18 @@ export const useParamStore = defineStore('paramstore', {
     async handleAbciInfo() {
       const res = await this.fetchAbciInfo();
 
-      localStorage.setItem(`sdk_version_${this.blockchain.chainName}`, res.application_version?.cosmos_sdk_version);
+      try {
+        const raw = String(res.application_version?.cosmos_sdk_version || '');
+        // sanitize to valid semver (e.g., v0.53. -> 0.53.0)
+        // defer import to avoid top-level semver dependency here; simple regex cleanup
+        const cleaned = raw.replace(/^v/i, '').replace(/[^0-9.]/g, '');
+        const parts = cleaned.split('.');
+        const normalized = parts.length === 2 ? `${cleaned}.0` : cleaned;
+        localStorage.setItem(`sdk_version_${this.blockchain.chainName}`, normalized);
+      } catch {
+        // fallback to storing raw value
+        localStorage.setItem(`sdk_version_${this.blockchain.chainName}`, String(res.application_version?.cosmos_sdk_version || ''));
+      }
 
       this.appVersion.items = Object.entries(res.application_version).map(([key, value]) => ({
         subtitle: key,

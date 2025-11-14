@@ -1,0 +1,28 @@
+{
+  "chain_name": "aincore",
+  "api": ["https://aincore.org:1317"],
+  "rpc": ["https://aincore.org:26657"],
+  "grpc": ["https://aincore.org:9090"],
+  "snapshot_provider": "",
+  "sdk_version": "0.53.x",
+  "coin_type": "118",
+  "addr_prefix": "cosmos",
+  "min_tx_fee": "2000",
+  "logo": "/logos/aincore.jpeg",
+  "theme_color": "#f1c40f",
+  "assets": [
+    {
+      "base": "aint",
+      "symbol": "AINT",
+      "exponent": "6",
+      "coingecko_id": "",
+      "logo": "/logos/aincore.jpeg"
+    }
+  ],
+  "theme": {
+    "primary_color": "#f1c40f",
+    "background_color": "#0a0a0a",
+    "text_color": "#ffffff",
+    "accent_color": "#d4af37"
+  }
+}

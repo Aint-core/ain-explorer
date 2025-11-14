@@ -155,8 +155,51 @@ export const useBlockchain = defineStore('blockchain', {
     },
 
     async randomSetupEndpoint() {
-      const endpoint = this.randomEndpoint(this.chainName);
-      if (endpoint) await this.setRestEndpoint(endpoint);
+      // Backward-compatible: now delegates to health-checked selection
+      await this.ensureHealthyEndpoint();
+    },
+
+    async ensureHealthyEndpoint() {
+      this.connErr = '';
+      // Ensure chains are loaded due to asynchronous calls.
+      if (this.dashboard.length === 0) {
+        await this.dashboard.initial();
+      }
+      if (!this.chainName) {
+        // pick the first available chain if not set
+        const [first] = Object.keys(this.dashboard.chains);
+        if (first) await this.setCurrent(first);
+      }
+
+      const all = this.current?.endpoints?.rest || [];
+      if (!all || all.length === 0) return false;
+
+      const stored = localStorage.getItem(`endpoint-${this.chainName}`);
+      const candidates: Endpoint[] = [];
+      let storedEp: Endpoint | undefined = undefined;
+      try {
+        storedEp = stored ? (JSON.parse(stored) as Endpoint) : undefined;
+      } catch {}
+      if (storedEp) candidates.push(storedEp);
+      all.forEach((ep) => {
+        if (!storedEp || ep.address !== storedEp.address) candidates.push(ep);
+      });
+
+      for (const ep of candidates) {
+        try {
+          const probe = CosmosRestClient.newStrategy(ep.address, this.current);
+          // quick probe by fetching latest block
+          await probe.getBaseBlockLatest();
+          await this.setRestEndpoint(ep);
+          return true;
+        } catch (err: any) {
+          this.connErr = String(err?.message || err || 'endpoint probe failed');
+        }
+      }
+      // no healthy endpoint found
+      (this as any).rpc = undefined;
+      this.endpoint = {} as Endpoint;
+      return false;
     },
 
     async setRestEndpoint(endpoint: Endpoint) {

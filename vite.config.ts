@@ -1,4 +1,6 @@
 import { fileURLToPath, URL } from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
@@ -10,9 +12,48 @@ import Pages from 'vite-plugin-pages';
 
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
 
+// Resolve proxy target: prefer env, else fallback to chains/mainnet/aincore.json api[0]
+function resolveProxyTarget() {
+  const envTarget = process.env.VITE_API_PROXY_TARGET;
+  if (envTarget) return envTarget;
+  try {
+    const p = path.resolve(process.cwd(), 'chains/mainnet/aincore.json');
+    const raw = fs.readFileSync(p, 'utf-8');
+    const json = JSON.parse(raw);
+    const api = Array.isArray(json.api) ? json.api[0] : json.api;
+    if (typeof api === 'string' && api.startsWith('http')) return api;
+  } catch {}
+  return undefined;
+}
+
+const proxyTarget = (() => {
+  const envTarget = process.env.VITE_API_PROXY_TARGET;
+  if (envTarget) return envTarget;
+  try {
+    const p = path.resolve(process.cwd(), 'chains/mainnet/aincore.json');
+    const raw = fs.readFileSync(p, 'utf-8');
+    const json = JSON.parse(raw);
+    const api = Array.isArray(json.api) ? json.api[0] : json.api;
+    if (typeof api === 'string' && api.startsWith('http')) return api;
+  } catch {}
+  return undefined;
+})();
+
 export default defineConfig({
+  base: process.env.VITE_BASE ?? '/explorer/',
   define: {
     'process.env': {},
+  },
+  server: {
+    proxy: proxyTarget
+      ? {
+          '/cosmos': {
+            target: proxyTarget,
+            changeOrigin: true,
+            secure: false,
+          },
+        }
+      : undefined,
   },
   plugins: [
     vue({

@@ -2,7 +2,7 @@
   "module": {
     "dashboard": "面板首页",
     "blocks": "区块和交易",
-    "staking": "质押生息",
+    "staking": "Ain vault",
     "governance": "社区治理",
     "parameters": "参数",
     "uptime": "状态",
@@ -22,9 +22,9 @@
     "links": "链接"
   },
   "pages": {
-    "title": "Ping Dashboard",
-    "slogan": "Ping Dashboard 是一个区块链浏览器，也是一个网页钱包，还有更多 ... 🛠",
-    "description": "Cosmos Ecosystem Blockchains 🚀",
+    "title": "Ainsight Explorer",
+    "slogan": "Ainsight Explorer 是一个区块链浏览器，也是一个数字货币钱包，还有更多 ...🛠",
+    "description": "Aincore Ecosystem Blockchains 🚀",
     "search_placeholder": "搜索区块链",
     "add_to_favorite": "加入收藏夹",
     "title_all": "404",

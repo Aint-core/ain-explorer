@@ -25,9 +25,11 @@ import dayjs from 'dayjs';
 import AdBanner from '@/components/ad/AdBanner.vue';
 
 const dashboard = useDashboard();
-dashboard.initial();
 const blockchain = useBlockchain();
-blockchain.randomSetupEndpoint();
+// Load chains first, then select a healthy endpoint
+dashboard.initial().then(() => {
+  blockchain.ensureHealthyEndpoint();
+});
 const baseStore = useBaseStore();
 
 const current = ref(''); // the current chain
@@ -39,7 +41,7 @@ blockchain.$subscribe((m, s) => {
   }
   if (current.value != s.chainName) {
     current.value = s.chainName;
-    blockchain.randomSetupEndpoint();
+    blockchain.ensureHealthyEndpoint();
   }
 });
 
@@ -78,13 +80,15 @@ const behind = computed(() => {
 
 dayjs();
 
+const baseUrl = import.meta.env.BASE_URL;
+
 const show_ad = computed(() => {
   return location.hostname.indexOf('ping.pub') > -1;
 });
 </script>
 
 <template>
-  <div class="bg-gray-100 dark:bg-[#171d30]">
+  <div class="bg-gray-100 dark:bg-[#0a0a0a]">
     <!-- sidebar -->
     <div
       class="w-64 fixed z-50 left-0 top-0 bottom-0 overflow-auto bg-base-100 border-r border-gray-100 dark:border-gray-700"
@@ -92,8 +96,8 @@ const show_ad = computed(() => {
     >
       <div class="flex justify-between mt-1 pl-4 py-4 mb-1">
         <RouterLink to="/" class="flex items-center">
-          <img class="w-10 h-10" src="../../assets/logo.svg" />
-          <h1 class="flex-1 ml-3 text-2xl font-semibold dark:text-white">Ping.pub</h1>
+          <img class="w-10 h-10" :src="baseUrl + 'logos/aincoreEcosystem.png'" />
+          <h1 class="flex-1 ml-3 text-2xl font-semibold dark:text-white">Aincore</h1>
         </RouterLink>
         <div
           class="pr-4 cursor-pointer xl:!hidden"

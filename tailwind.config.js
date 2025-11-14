@@ -20,15 +20,17 @@ module.exports = {
       {
         light: {
           ...require('daisyui/src/theming/themes')['[data-theme=light]'],
-          primary: '#666cff',
+          primary: '#f1c40f',
+          'base-100': '#f7f7f7',
+          'base-200': '#f0f0f0',
         },
       },
       {
         dark: {
           ...require('daisyui/src/theming/themes')['[data-theme=dark]'],
-          primary: '#666cff',
-          'base-100': '#2a334c',
-          'base-200': '#252d37',
+          primary: '#f1c40f',
+          'base-100': '#0a0a0a',
+          'base-200': '#141414',
         },
       },
     ],

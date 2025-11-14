@@ -2,7 +2,7 @@
   "module": {
     "dashboard": "Dashboard",
     "blocks": "Blöcke",
-    "staking": "Staking",
+    "staking": "Ain vault",
     "governance": "Governance",
     "parameters": "Parameter",
     "uptime": "Verfügbarkeit",
@@ -23,12 +23,12 @@
     "links": "Links"
   },
   "pages": {
-    "title": "Ping Dashboard",
+    "title": "Ainsight Explorer",
     "title_all": "404",
     "tag": "Beta",
     "tag_all": "Seite nicht gefunden",
-    "slogan": "Ping Dashboard ist nicht nur ein Explorer, sondern auch eine Wallet und mehr ... 🛠",
-    "description": "Cosmos-Ökosystem-Blockchains 🚀",
+    "slogan": "Ainsight Explorer ist digitale Währung",
+    "description": "Aincore-Ökosystem-Blockchains 🚀",
     "search_placeholder": "Suche Chain",
     "description_all": "Wir konnten die gesuchte Seite nicht finden.",
     "out_of_sync": "Der letzte Block wurde erstellt am ",

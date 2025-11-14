@@ -195,19 +195,20 @@ export function findApiProfileByChain(name: string): RequestRegistry {
 }
 
 export function findApiProfileBySDKVersion(version: string): RequestRegistry | undefined {
-  let closestVersion: string | null = null;
-  const chain_version = version.match(/(\d+\.\d+\.?\d*)/g) || [''];
+  // Coerce potentially malformed versions like "v0.53." to valid semver
+  const target = semver.coerce(String(version))?.version;
+  if (!target) return undefined;
+
+  let closestKey: string | null = null;
   for (const k in VERSION_REGISTRY) {
-    const key = k.replace('v', '');
-    if (semver.lte(key, chain_version[0])) {
-      if (!closestVersion || semver.gt(key, closestVersion)) {
-        closestVersion = k;
+    const keyVer = semver.coerce(k)?.version || k.replace('v', '');
+    if (!keyVer) continue;
+    if (semver.lte(keyVer, target)) {
+      if (!closestKey || semver.gt(keyVer, semver.coerce(closestKey)?.version || closestKey)) {
+        closestKey = k;
       }
     }
   }
-  // console.log(`Closest version to ${version}: ${closestVersion}`, VERSION_REGISTRY);
-  if (!closestVersion) {
-    return undefined;
-  }
-  return VERSION_REGISTRY[closestVersion];
+  if (!closestKey) return undefined;
+  return VERSION_REGISTRY[closestKey];
 }

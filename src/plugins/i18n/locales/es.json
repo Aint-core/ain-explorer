@@ -2,7 +2,7 @@
   "module": {
     "dashboard": "Panel de control",
     "blocks": "Bloques",
-    "staking": "Staking",
+    "staking": "Ain vault",
     "governance": "Gobernanza",
     "parameters": "Parámetros",
     "uptime": "Tiempo en línea",
@@ -23,12 +23,12 @@
     "links": "Enlaces"
   },
   "pages": {
-    "title": "Panel de control Ping",
+    "title": "Ainsight Explorer",
     "title_all": "404",
     "tag": "Beta",
     "tag_all": "Página no encontrada",
-    "slogan": "Ping Dashboard no es solo un explorador, también es una billetera y mucho más... 🛠",
-    "description": "Blockchain del ecosistema Cosmos 🚀",
+    "slogan": "Ainsight Explorer es una criptomoneda digital",
+    "description": "Aincore del ecosistema Aincore 🚀",
     "search_placeholder": "Buscar cadena",
     "description_all": "No pudimos encontrar la página que buscas.",
     "out_of_sync": "El último bloque fue producido a ",
